@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>料金メニュー | カジラク</title>
+    <meta name="description" content="カジラクのエアコン・洗濯機・水回りクリーニングの料金一覧です。価格はすべて税込。">
+    <style>
+        :root {
+            /* 見積もりページ（mitumori.html）と同じ配色 */
+            --teal: #3fa2ae;
+            --teal-dark: #2b8996;
+            --teal-deep: #1f6f7b;
+            --teal-pale: #e2f1f3;
+            --orange: #e7600d;
+            --gold: #9a6b00;
+            --gold-pale: #fbf0d3;
+            --line: #06c755;
+            --ink: #1f3a48;
+            --muted: #6d7f88;
+            --border: #d9d5c8;
+            --border-soft: #e7e3d8;
+            --bg: #f0eee7;
+            --white: #ffffff;
+            --tabs-h: 64px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: -apple-system, "system-ui", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── ヘッダー ───────────────── */
+        .hero {
+            text-align: center;
+            padding: 28px 16px 22px;
+            background: linear-gradient(180deg, var(--teal-pale), var(--bg));
+        }
+
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            background: var(--teal-deep);
+            color: #fff;
+            border-radius: 999px;
+            padding: 10px 28px 10px 10px;
+            box-shadow: 0 10px 24px rgba(31, 111, 123, .25);
+        }
+
+        .hero-pill .logo {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: #fff;
+            display: grid;
+            place-items: center;
+            font-size: 30px;
+        }
+
+        .hero-pill .ttl { text-align: left; }
+        .hero-pill .ttl small { display: block; font-size: 12px; font-weight: 700; color: #f3d56b; letter-spacing: .08em; }
+        .hero-pill .ttl strong { display: block; font-size: 26px; font-weight: 900; letter-spacing: .1em; line-height: 1.3; }
+
+        .hero-lead {
+            margin-top: 16px;
+            font-size: 14px;
+            color: var(--muted);
+            letter-spacing: .06em;
+        }
+
+        /* ── カテゴリタブ（上部に固定） ───────────────── */
+        .tabs {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: rgba(240, 238, 231, .94);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .tabs-inner {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 12px 16px;
+            max-width: 600px;
+            margin: 0 auto;
+            scrollbar-width: none;
+        }
+
+        .tabs-inner::-webkit-scrollbar { display: none; }
+
+        .tab {
+            flex: 0 0 auto;
+            border: 1px solid var(--border);
+            background: var(--white);
+            color: var(--ink);
+            font: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            padding: 8px 18px;
+            border-radius: 999px;
+            cursor: pointer;
+            letter-spacing: .06em;
+            transition: background .2s, color .2s;
+        }
+
+        .tab.is-active {
+            background: var(--teal-deep);
+            border-color: var(--teal-deep);
+            color: #fff;
+        }
+
+        /* ── カード ───────────────── */
+        .wrap {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 18px 16px 130px;
+        }
+
+        .card {
+            position: relative;
+            overflow: hidden;
+            background: var(--white);
+            border-radius: 24px;
+            padding: 24px 20px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 18px rgba(31, 58, 72, .06);
+            scroll-margin-top: calc(var(--tabs-h) + 12px);
+        }
+
+        /* カテゴリごとにうっすら色を変える */
+        .card[data-tint="blue"] { background: linear-gradient(160deg, #eef6fb, #fff 55%); }
+        .card[data-tint="purple"] { background: linear-gradient(160deg, #f2f0fa, #fff 55%); }
+        .card[data-tint="aqua"] { background: linear-gradient(160deg, #eaf5f5, #fff 55%); }
+        .card[data-tint="orange"] { background: linear-gradient(160deg, #fdf3e6, #fff 55%); }
+        .card[data-tint="green"] { background: linear-gradient(160deg, #edf7f0, #fff 55%); }
+        .card[data-tint="pink"] { background: linear-gradient(160deg, #fbf0f2, #fff 55%); }
+        .card[data-tint="gold"] { background: linear-gradient(160deg, #fbf4df, #fff 55%); }
+
+        /* 右上のうっすらしたイラスト */
+        .card-deco {
+            position: absolute;
+            top: 6px;
+            right: -6px;
+            font-size: 96px;
+            line-height: 1;
+            opacity: .09;
+            pointer-events: none;
+            transform: rotate(-8deg);
+        }
+
+        .card-head {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            position: relative;
+        }
+
+        .card-icon {
+            flex: 0 0 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: var(--teal-pale);
+            display: grid;
+            place-items: center;
+            font-size: 26px;
+        }
+
+        .card-title {
+            font-size: 21px;
+            font-weight: 900;
+            color: var(--teal-deep);
+            letter-spacing: .08em;
+            line-height: 1.4;
+        }
+
+        .card-tagline {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 14px 0 6px;
+            position: relative;
+        }
+
+        .chip {
+            font-size: 12px;
+            color: var(--ink);
+            background: rgba(255, 255, 255, .8);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 3px 12px;
+        }
+
+        /* 見出しラベル（基本料金・追加オプションなど） */
+        .label {
+            display: inline-block;
+            margin: 18px 0 4px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            border-radius: 8px;
+            padding: 4px 14px;
+            background: var(--teal-deep);
+            color: #fff;
+        }
+
+        .label.is-option {
+            background: var(--gold-pale);
+            color: var(--gold);
+            border-radius: 999px;
+        }
+
+        /* 料金の行 */
+        .rows { list-style: none; }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            padding: 13px 6px;
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .rows .row:last-child { border-bottom: 0 none; }
+
+        .row-name { font-size: 15px; font-weight: 700; }
+        .row-name small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+
+        .row-price {
+            flex: 0 0 auto;
+            font-size: 17px;
+            font-weight: 900;
+            color: var(--teal-deep);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .row-price .yen { font-size: 13px; margin-left: 1px; }
+
+        /* オプションの行は点線で軽めに */
+        .rows.is-option .row { border-bottom-style: dashed; padding: 11px 6px; }
+        .rows.is-option .row:last-child { border-bottom: 0 none; }
+        .rows.is-option .row-name { font-weight: 500; font-size: 14px; }
+        .rows.is-option .row-price { font-size: 15px; }
+
+        .note {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 8px;
+            padding-left: 1em;
+            text-indent: -1em;
+        }
+
+        .notice {
+            margin-top: 14px;
+            font-size: 13px;
+            background: var(--gold-pale);
+            border-radius: 12px;
+            padding: 10px 14px;
+        }
+
+        .notice strong { color: var(--orange); }
+
+        .page-note {
+            text-align: center;
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 8px;
+        }
+
+        /* ── 下部固定のLINEボタン ───────────────── */
+        .line-bar {
+            position: fixed;
+            left: 50%;
+            bottom: 14px;
+            transform: translateX(-50%);
+            width: calc(100% - 28px);
+            max-width: 560px;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px 18px;
+            border-radius: 999px;
+            background: var(--teal-deep);
+            color: #fff;
+            text-decoration: none;
+            font-weight: 900;
+            font-size: 15px;
+            letter-spacing: .06em;
+            box-shadow: 0 10px 26px rgba(31, 58, 72, .3);
+        }
+
+        .line-bar .dot {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--line);
+            display: grid;
+            place-items: center;
+            font-size: 15px;
+        }
+
+        .line-bar em { font-style: normal; color: #f3d56b; }
+
+        @media (min-width: 600px) {
+            .card { padding: 28px 28px 24px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="hero">
+        <div class="hero-pill">
+            <span class="logo" aria-hidden="true">🧽</span>
+            <span class="ttl">
+                <small>大阪・兵庫のおそうじ</small>
+                <strong>カジラク</strong>
+            </span>
+        </div>
+        <p class="hero-lead">エアコンも、洗濯機も、水回りも。<br>メニューを選んで、料金をご確認ください。</p>
+    </header>
+
+    <nav class="tabs" aria-label="メニューのカテゴリ">
+        <div class="tabs-inner" id="tabs"></div>
+    </nav>
+
+    <main class="wrap">
+        <div id="menu"></div>
+        <p class="page-note">※価格はすべて税込です。<br>※お部屋の広さや汚れ具合によっては、事前にお写真で確認させていただく場合があります。</p>
+    </main>
+
+    <a class="line-bar" href="https://lin.ee/SBZtDhQ" target="_blank" rel="noopener">
+        <span class="dot" aria-hidden="true">💬</span>
+        <span>ご相談・無料見積りは <em>公式LINE</em></span>
+    </a>
+
+    <script>
+        'use strict';
+
+        /* ===================================================================
+         * 【料金設定】金額を変えるときは、この中の数字や文字だけ書き換えてください。
+         * 見積もりページ（mitumori.html / sentaku-mitumori.html / mizumawari-mitumori.html）
+         * の料金を変えたときは、こちらも同じ金額に合わせてください。
+         *
+         * 1つのカテゴリ = 1枚のカード
+         *   tab     … 上のタブに出す短い名前
+         *   chips   … タイトル下の小さなラベル
+         *   blocks  … カードの中身（上から順に表示）
+         *     { label: '基本料金', items: [...] }            … 濃い見出し＋実線の行
+         *     { label: '追加オプション', option: true, items } … 薄い見出し＋点線の行（金額に＋がつく）
+         *     { note: '※…' }                                 … 小さな注意書き
+         *     { notice: '…' }                                 … 目立つお知らせ枠
+         *   items の price … 数字 / [最小, 最大] で「〜」表示 / [最小, null] で「円〜」表示
+         * =================================================================== */
+        var MENU = [
+            {
+                id: 'aircon', tab: 'エアコン', icon: '❄️', tint: 'blue',
+                title: 'エアコンクリーニング',
+                tagline: 'お部屋の空気を、もっと心地よく。',
+                chips: ['価格はすべて税込'],
+                blocks: [
+                    {
+                        label: '壁掛けタイプ（家庭用）', items: [
+                            { name: '通常エアコン', price: 8500 },
+                            { name: 'お掃除機能付きエアコン', price: 15500 }
+                        ]
+                    },
+                    {
+                        label: '完全分解クリーニング', items: [
+                            { name: '通常エアコン', sub: 'ほぼ全てのパーツを分解して奥のカビまで洗浄', price: 18500 },
+                            { name: 'お掃除機能付きエアコン', price: 25500 }
+                        ]
+                    },
+                    { note: '※完全分解は壁掛けエアコンのみ対応しています。' },
+                    {
+                        label: '天井埋込・壁埋込タイプ', items: [
+                            { name: '天井埋込 1方向（家庭用）', price: 17000 },
+                            { name: '天井埋込 2方向（家庭用）', price: 18000 },
+                            { name: '天井埋込 4方向（業務用）', price: 22000 },
+                            { name: '壁埋込形エアコン', price: 16000 }
+                        ]
+                    },
+                    {
+                        label: '追加オプション', option: true, items: [
+                            { name: '防カビ抗菌コーティング', price: 3000 },
+                            { name: 'ドレンパン分解洗浄', sub: '完全分解には含まれています', price: 4000 },
+                            { name: 'ドレンホース洗浄', price: 3000 },
+                            { name: '室外機洗浄', price: 3000 },
+                            { name: '防虫キャップ', price: 1000 }
+                        ]
+                    },
+                    { notice: '<strong>2台目以降は1台につき500円引き</strong>になります。' }
+                ]
+            },
+            {
+                id: 'sentaku', tab: '洗濯機', icon: '🫧', tint: 'purple',
+                title: '洗濯機クリーニング',
+                tagline: '洗濯物に黒いカスが付く・ニオイが気になる…そんなお悩みに。',
+                chips: ['価格はすべて税込'],
+                blocks: [
+                    {
+                        label: '縦型', items: [
+                            { name: '縦型洗濯機', price: 16000 }
+                        ]
+                    },
+                    {
+                        label: '追加オプション', option: true, items: [
+                            { name: '乾燥機能付き', price: 2000 },
+                            { name: 'HITACHI製', price: 2000 },
+                            { name: '白い約束シリーズ', price: 3000 },
+                            { name: 'ビートウォッシュシリーズ', price: 4000 },
+                            { name: '洗濯パン・排水口清掃', price: 3000 }
+                        ]
+                    },
+                    {
+                        label: 'ドラム式', items: [
+                            { name: 'ドラム式洗濯機', price: 28000 }
+                        ]
+                    },
+                    {
+                        label: '追加オプション', option: true, items: [
+                            { name: '完全分解クリーニング', sub: 'ほぼ全てのパーツを分解して奥のカビまで洗浄', price: 23000 }
+                        ]
+                    },
+                    {
+                        label: '共通オプション', option: true, items: [
+                            { name: '防カビ抗菌コーティング', price: 3000 }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'bath', tab: '浴室', icon: '🛁', tint: 'aqua',
+                title: '浴室クリーニング',
+                tagline: '水アカ・カビ・鏡のウロコ汚れ、まとめてすっきり。',
+                chips: ['価格はすべて税込'],
+                blocks: [
+                    { label: '基本料金', items: [{ name: '浴室クリーニング', price: 15000 }] },
+                    {
+                        label: 'セット', items: [
+                            { name: '浴室換気扇セット', sub: '浴室＋換気扇', price: [27000, null] },
+                            { name: '追い焚き配管洗浄セット', price: [27000, null] }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'kitchen', tab: 'キッチン', icon: '🍳', tint: 'orange',
+                title: 'キッチンクリーニング',
+                tagline: '油汚れ・焦げつき、まとめてすっきり。',
+                chips: ['価格はすべて税込'],
+                blocks: [
+                    { label: '基本料金', items: [{ name: 'キッチンクリーニング', price: 12000 }] },
+                    {
+                        label: 'セット', items: [
+                            { name: 'キッチン換気扇セット', sub: 'キッチン＋換気扇', price: [25000, null] }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'fan', tab: '換気扇', icon: '🌀', tint: 'gold',
+                title: '換気扇クリーニング',
+                tagline: '換気扇のベタつき・ホコリを、分解してすっきり。',
+                chips: ['価格はすべて税込'],
+                blocks: [
+                    {
+                        label: '基本料金', items: [
+                            { name: 'レンジフード型', price: 14000 },
+                            { name: 'プロペラ型', price: 13000 }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'toilet', tab: 'トイレ', icon: '🚽', tint: 'green',
+                title: 'トイレクリーニング',
+                tagline: '毎日使う場所を、もっと清潔・快適に。',
+                chips: ['価格はすべて税込'],
+                blocks: [
+                    { label: '基本料金', items: [{ name: 'トイレクリーニング', price: 8000 }] },
+                    {
+                        label: '追加オプション', option: true, items: [
+                            { name: 'タンク内清掃', price: 3000 },
+                            { name: '便器の汚れ防止コート', price: 2000 },
+                            { name: 'トイレ換気扇分解洗浄', price: 3000 }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'senmen', tab: '洗面所', icon: '🪥', tint: 'pink',
+                title: '洗面所クリーニング',
+                tagline: '水アカ・くもり汚れを落として、明るい洗面台に。',
+                chips: ['価格はすべて税込'],
+                blocks: [
+                    { label: '基本料金', items: [{ name: '洗面所クリーニング', price: 8000 }] }
+                ]
+            },
+            {
+                id: 'set', tab: '水回りセット', icon: '✨', tint: 'blue',
+                title: '水回りセット',
+                tagline: 'まとめて頼むほど、おトクに。',
+                chips: ['価格はすべて税込', '広さで前後します'],
+                blocks: [
+                    {
+                        label: 'セット料金', items: [
+                            { name: '水回り5点セット', sub: '浴室・キッチン・換気扇・トイレ・洗面所', price: [47000, 50000] },
+                            { name: '水回り4点セット', sub: '5か所から4か所', price: [42000, 44000] },
+                            { name: '水回り3点セット', sub: '浴室・キッチン・換気扇', price: [36000, 39000] }
+                        ]
+                    },
+                    {
+                        label: '水回り共通オプション', option: true, items: [
+                            { name: '消臭除菌コート', price: 1000 },
+                            { name: 'エコ洗剤使用', sub: '小さなお子さま・ペットのいるご家庭に', price: 1000 },
+                            { name: 'ウイルス除菌', price: 1000 }
+                        ]
+                    },
+                    { note: '※セット料金は広さによって前後するため、事前にお部屋のお写真をLINEでお送りください。' }
+                ]
+            }
+        ];
+
+        /* ===================================================================
+         * ここから下は、通常の運用では触る必要はありません。
+         * =================================================================== */
+
+        var yen = function (n) { return n.toLocaleString('ja-JP'); };
+
+        function el(tag, cls, text) {
+            var e = document.createElement(tag);
+            if (cls) e.className = cls;
+            if (text != null) e.textContent = text;
+            return e;
+        }
+
+        // 金額の表示（オプションは頭に＋をつける）
+        function priceNode(price, isOption) {
+            var box = el('span', 'row-price');
+            var head = isOption ? '+' : '';
+            var num, suffix = '円';
+            if (Array.isArray(price)) {
+                if (price[1] === null) { num = yen(price[0]); suffix = '円〜'; }
+                else { num = yen(price[0]) + '〜' + yen(price[1]); }
+            } else {
+                num = yen(price);
+            }
+            box.appendChild(document.createTextNode(head + num));
+            box.appendChild(el('span', 'yen', suffix));
+            return box;
+        }
+
+        function renderCard(cat) {
+            var card = el('section', 'card');
+            card.id = cat.id;
+            card.dataset.tint = cat.tint;
+
+            var deco = el('span', 'card-deco', cat.icon);
+            deco.setAttribute('aria-hidden', 'true');
+            card.appendChild(deco);
+
+            var head = el('div', 'card-head');
+            var icon = el('span', 'card-icon', cat.icon);
+            icon.setAttribute('aria-hidden', 'true');
+            head.appendChild(icon);
+            var txt = el('div');
+            txt.appendChild(el('h2', 'card-title', cat.title));
+            txt.appendChild(el('p', 'card-tagline', cat.tagline));
+            head.appendChild(txt);
+            card.appendChild(head);
+
+            var chips = el('div', 'chips');
+            cat.chips.forEach(function (c) { chips.appendChild(el('span', 'chip', c)); });
+            card.appendChild(chips);
+
+            cat.blocks.forEach(function (b) {
+                if (b.note) { card.appendChild(el('p', 'note', b.note)); return; }
+                if (b.notice) {
+                    var n = el('div', 'notice');
+                    n.innerHTML = b.notice;
+                    card.appendChild(n);
+                    return;
+                }
+                card.appendChild(el('div', 'label' + (b.option ? ' is-option' : ''), b.label));
+                var ul = el('ul', 'rows' + (b.option ? ' is-option' : ''));
+                b.items.forEach(function (it) {
+                    var li = el('li', 'row');
+                    var name = el('span', 'row-name', it.name);
+                    if (it.sub) name.appendChild(el('small', null, it.sub));
+                    li.appendChild(name);
+                    li.appendChild(priceNode(it.price, b.option));
+                    ul.appendChild(li);
+                });
+                card.appendChild(ul);
+            });
+            return card;
+        }
+
+        var tabsBox = document.getElementById('tabs');
+        var menuBox = document.getElementById('menu');
+        var tabButtons = {};
+
+        MENU.forEach(function (cat) {
+            menuBox.appendChild(renderCard(cat));
+            var t = el('button', 'tab', cat.tab);
+            t.type = 'button';
+            t.addEventListener('click', function () {
+                document.getElementById(cat.id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+            tabsBox.appendChild(t);
+            tabButtons[cat.id] = t;
+        });
+
+        // 今見ているカードのタブを色付けし、タブ列もそこまで横スクロールする
+        var currentId = null;
+        function setActive(id) {
+            if (id === currentId) return;
+            currentId = id;
+            Object.keys(tabButtons).forEach(function (k) {
+                tabButtons[k].classList.toggle('is-active', k === id);
+            });
+            var b = tabButtons[id];
+            tabsBox.scrollTo({ left: b.offsetLeft - 16, behavior: 'smooth' });
+        }
+
+        function onScroll() {
+            var line = document.querySelector('.tabs').getBoundingClientRect().bottom + 40;
+            var active = MENU[0].id;
+            MENU.forEach(function (cat) {
+                if (document.getElementById(cat.id).getBoundingClientRect().top <= line) active = cat.id;
+            });
+            // 一番下までスクロールしたら最後のカテゴリにする
+            if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) {
+                active = MENU[MENU.length - 1].id;
+            }
+            setActive(active);
+        }
+
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+    </script>
+</body>
+
+</html>
